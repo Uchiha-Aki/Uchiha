@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Không Gian Thần Thức</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    overflow: hidden;
+    font-family: Georgia, serif;
+    background: #020817;
+    color: white;
+}
+
+/* MÀN HÌNH CHÍNH */
+#mainScene {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    background: url("phongcanh.png") center/cover no-repeat;
+}
+
+/* LỚP TỐI */
+#mainScene::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 5, 20, 0.2);
+    pointer-events: none;
+}
+
+/* SAO */
+.star {
+    position: absolute;
+    width: 2px;
+    height: 2px;
+    background: white;
+    border-radius: 50%;
+    box-shadow: 0 0 8px white;
+    animation: twinkle 2s infinite alternate;
+}
+
+@keyframes twinkle {
+    from { opacity: 0.2; }
+    to { opacity: 1; }
+}
+
+/* SAO BĂNG */
+.meteor {
+    position: absolute;
+    width: 120px;
+    height: 2px;
+    background: linear-gradient(90deg, white, transparent);
+    transform: rotate(-35deg);
+    animation: meteor 1.5s linear forwards;
+}
+
+@keyframes meteor {
+    from {
+        transform: translate(0, 0) rotate(-35deg);
+        opacity: 1;
+    }
+    to {
+        transform: translate(-500px, 300px) rotate(-35deg);
+        opacity: 0;
+    }
+}
+
+/* LÁ PHONG */
+.leaf {
+    position: absolute;
+    top: -30px;
+    font-size: 20px;
+    color: #d94b27;
+    animation: falling linear forwards;
+    pointer-events: none;
+}
+
+@keyframes falling {
+    to {
+        transform: translate(150px, 110vh) rotate(720deg);
+        opacity: 0;
+    }
+}
+
+/* NGỌN LỬA XANH */
+.blue-flame {
+    position: absolute;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    cursor: pointer;
+    background: radial-gradient(circle, #ffffff, #5beaff 30%, #007bff 65%, transparent 75%);
+    box-shadow:
+        0 0 15px #00aaff,
+        0 0 35px #007bff,
+        0 0 60px #0055ff;
+    animation: blueGlow 2s infinite alternate;
+    z-index: 5;
+}
+
+@keyframes blueGlow {
+    from {
+        transform: scale(0.9);
+        filter: brightness(0.8);
+    }
+    to {
+        transform: scale(1.15);
+        filter: brightness(1.5);
+    }
+}
+
+/* THẾ GIỚI LỬA */
+#fireWorld {
+    display: none;
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    background:
+        radial-gradient(circle at center, #092b48, #020817 70%);
+}
+
+#fireWorld::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle, transparent, rgba(0,0,0,0.5));
+}
+
+/* HẠT LỬA */
+.fire-particle {
+    position: absolute;
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    background: #ffb347;
+    box-shadow: 0 0 8px orange;
+    animation: fireFly linear infinite;
+}
+
+@keyframes fireFly {
+    from {
+        transform: translateY(0);
+        opacity: 1;
+    }
+    to {
+        transform: translateY(-300px);
+        opacity: 0;
+    }
+}
+
+/* LỬA CAM */
+.orange-flame {
+    position: absolute;
+    width: 35px;
+    height: 35px;
+    border-radius: 50%;
+    cursor: pointer;
+    background: radial-gradient(circle, white, #ffec75, #ff6600, transparent);
+    box-shadow: 0 0 15px orange, 0 0 35px red;
+    animation: orangeGlow 1.5s infinite alternate;
+    z-index: 5;
+}
+
+@keyframes orangeGlow {
+    from { transform: scale(0.85); }
+    to { transform: scale(1.2); }
+}
+
+/* NÚT QUAY LẠI */
+#backButton {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    padding: 10px 20px;
+    border: 1px solid #58caff;
+    background: rgba(0, 30, 70, 0.7);
+    color: white;
+    border-radius: 8px;
+    cursor: pointer;
+    z-index: 10;
+}
+
+/* NÚT ÂM THANH */
+#soundButton {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    padding: 10px 16px;
+    color: white;
+    background: rgba(0, 35, 75, 0.8);
+    border: 1px solid #59caff;
+    border-radius: 10px;
+    cursor: pointer;
+    z-index: 100;
+    backdrop-filter: blur(8px);
+}
+
+#soundButton:hover {
+    background: rgba(0, 100, 180, 0.8);
+}
+
+/* SÁCH */
+#bookOverlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.8);
+    justify-content: center;
+    align-items: center;
+    z-index: 50;
+}
+
+.book {
+    width: 600px;
+    max-width: 90%;
+    height: 450px;
+    padding: 30px;
+    background: linear-gradient(120deg, #6e4224, #d5ad72, #704321);
+    border: 8px solid #432513;
+    border-radius: 12px;
+    box-shadow: 0 0 40px black;
+    color: #321b0b;
+    position: relative;
+}
+
+.book h2 {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+#bookText {
+    width: 100%;
+    height: 280px;
+    padding: 15px;
+    resize: none;
+    border: 1px solid #8b6238;
+    background: rgba(255, 245, 215, 0.85);
+    color: #321b0b;
+    font-size: 17px;
+    outline: none;
+}
+
+.book button {
+    margin-top: 12px;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+#saveButton {
+    background: #176b39;
+    color: white;
+}
+
+#closeButton {
+    background: #542b1c;
+    color: white;
+}
+</style>
+</head>
+
+<body>
+
+<button id="soundButton" onclick="toggleSound()">
+    🔊 Bật âm thanh
+</button>
+
+<!-- MÀN HÌNH CHÍNH -->
+<div id="mainScene">
+
+    <div id="blueFlames"></div>
+
+</div>
+
+<!-- THẾ GIỚI LỬA -->
+<div id="fireWorld">
+
+    <button id="backButton" onclick="goBack()">← Quay lại</button>
+
+    <div id="fireParticles"></div>
+    <div id="orangeFlames"></div>
+
+</div>
+
+<!-- SÁCH -->
+<div id="bookOverlay">
+    <div class="book">
+
+        <h2>📜 Cổ Thư</h2>
+
+        <textarea id="bookText" placeholder="Ghi chép bí mật của ngươi..."></textarea>
+
+        <button id="saveButton" onclick="saveBook()">Lưu ghi chép</button>
+
+        <button id="closeButton" onclick="closeBook()">Đóng sách</button>
+
+    </div>
+</div>
+
+<script>
+
+/* ==========================
+   HIỆU ỨNG MÀN HÌNH CHÍNH
+========================== */
+
+// Tạo sao
+for (let i = 0; i < 150; i++) {
+    const star = document.createElement("div");
+    star.className = "star";
+
+    star.style.left = Math.random() * 100 + "%";
+    star.style.top = Math.random() * 100 + "%";
+    star.style.animationDelay = Math.random() * 3 + "s";
+
+    document.getElementById("mainScene").appendChild(star);
+}
+
+// Sao băng
+setInterval(() => {
+    const meteor = document.createElement("div");
+    meteor.className = "meteor";
+
+    meteor.style.left = Math.random() * 100 + "%";
+    meteor.style.top = Math.random() * 50 + "%";
+
+    document.getElementById("mainScene").appendChild(meteor);
+
+    setTimeout(() => meteor.remove(), 1500);
+}, 2500);
+
+// Lá phong
+setInterval(() => {
+    const leaf = document.createElement("div");
+    leaf.className = "leaf";
+    leaf.innerHTML = "🍁";
+
+    leaf.style.left = Math.random() * 100 + "%";
+    leaf.style.animationDuration = (5 + Math.random() * 5) + "s";
+
+    document.getElementById("mainScene").appendChild(leaf);
+
+    setTimeout(() => leaf.remove(), 10000);
+}, 500);
+
+// Tạo 9 ngọn lửa xanh
+const positions = [
+    [15, 25], [35, 20], [55, 25],
+    [75, 20], [85, 45], [65, 65],
+    [45, 75], [25, 65], [10, 50]
+];
+
+positions.forEach((pos, index) => {
+    const flame = document.createElement("div");
+
+    flame.className = "blue-flame";
+    flame.style.left = pos[0] + "%";
+    flame.style.top = pos[1] + "%";
+
+    flame.onclick = () => enterFireWorld(index + 1);
+
+    document.getElementById("blueFlames").appendChild(flame);
+});
+
+
+/* ==========================
+   THẾ GIỚI LỬA
+========================== */
+
+let currentWorld = 1;
+let currentFlame = 1;
+
+function enterFireWorld(number) {
+
+    currentWorld = number;
+
+    document.getElementById("mainScene").style.display = "none";
+    document.getElementById("fireWorld").style.display = "block";
+
+    enterFireSound();
+
+    createFireWorld();
+}
+
+function createFireWorld() {
+
+    const particles = document.getElementById("fireParticles");
+    const flames = document.getElementById("orangeFlames");
+
+    particles.innerHTML = "";
+    flames.innerHTML = "";
+
+    // Tạo hạt lửa
+    for (let i = 0; i < 65; i++) {
+
+        const particle = document.createElement("div");
+
+        particle.className = "fire-particle";
+        particle.style.left = Math.random() * 100 + "%";
+        particle.style.top = (50 + Math.random() * 50) + "%";
+        particle.style.animationDuration = (3 + Math.random() * 5) + "s";
+
+        particles.appendChild(particle);
+    }
+
+    // Tạo 3 ngọn lửa cam
+    const orangePositions = [
+        [30, 50],
+        [50, 35],
+        [70, 55]
+    ];
+
+    orangePositions.forEach((pos, index) => {
+
+        const flame = document.createElement("div");
+
+        flame.className = "orange-flame";
+        flame.style.left = pos[0] + "%";
+        flame.style.top = pos[1] + "%";
+
+        flame.onclick = () => openBook(currentWorld, index + 1);
+
+        flames.appendChild(flame);
+    });
+}
+
+function goBack() {
+
+    document.getElementById("fireWorld").style.display = "none";
+    document.getElementById("mainScene").style.display = "block";
+
+    startAmbient();
+}
+
+
+/* ==========================
+   SÁCH VÀ LƯU DỮ LIỆU
+========================== */
+
+function openBook(world, flame) {
+
+    currentWorld = world;
+    currentFlame = flame;
+
+    const key = `book_world_${world}_flame_${flame}`;
+
+    document.getElementById("bookText").value =
+        localStorage.getItem(key) || "";
+
+    document.getElementById("bookOverlay").style.display = "flex";
+
+    bookSound();
+}
+
+function saveBook() {
+
+    const key = `book_world_${currentWorld}_flame_${currentFlame}`;
+
+    const content = document.getElementById("bookText").value;
+
+    localStorage.setItem(key, content);
+
+    saveSound();
+
+    alert("Đã lưu ghi chép thành công!");
+}
+
+function closeBook() {
+
+    document.getElementById("bookOverlay").style.display = "none";
+}
+
+
+/* ==========================
+   HỆ THỐNG ÂM THANH
+========================== */
+
+let audioContext = null;
+let masterGain = null;
+
+let windGain = null;
+let fireGain = null;
+
+let windNodes = [];
+let fireNodes = [];
+
+let soundEnabled = false;
+let audioStarted = false;
+
+
+// Khởi tạo âm thanh
+function initAudio() {
+
+    if (audioStarted) return;
+
+    const AudioContext =
+        window.AudioContext || window.webkitAudioContext;
+
+    if (!AudioContext) {
+        alert("Trình duyệt của bạn không hỗ trợ âm thanh.");
+        return;
+    }
+
+    audioContext = new AudioContext();
+
+    masterGain = audioContext.createGain();
+    masterGain.gain.value = 0.35;
+    masterGain.connect(audioContext.destination);
+
+    windGain = audioContext.createGain();
+    windGain.gain.value = 0;
+
+    windGain.connect(masterGain);
+
+    fireGain = audioContext.createGain();
+    fireGain.gain.value = 0;
+
+    fireGain.connect(masterGain);
+
+    audioStarted = true;
+
+    createWindSound();
+    createFireSound();
+}
+
+
+// Tạo tiếng gió
+function createWindSound() {
+
+    const bufferSize = audioContext.sampleRate * 3;
+
+    const buffer = audioContext.createBuffer(
+        1,
+        bufferSize,
+        audioContext.sampleRate
+    );
+
+    const data = buffer.getChannelData(0);
+
+    for (let i = 0; i < bufferSize; i++) {
+        data[i] = (Math.random() * 2 - 1) * 0.5;
+    }
+
+    const source = audioContext.createBufferSource();
+    source.buffer = buffer;
+    source.loop = true;
+
+    const filter = audioContext.createBiquadFilter();
+    filter.type = "lowpass";
+    filter.frequency.value = 350;
+
+    const gain = audioContext.createGain();
+    gain.gain.value = 0.7;
+
+    source.connect(filter);
+    filter.connect(gain);
+    gain.connect(windGain);
+
+    source.start();
+
+    windNodes.push(source);
+}
+
+
+// Tạo tiếng lửa cháy
+function createFireSound() {
+
+    const bufferSize = audioContext.sampleRate * 2;
+
+    const buffer = audioContext.createBuffer(
+        1,
+        bufferSize,
+        audioContext.sampleRate
+    );
+
+    const data = buffer.getChannelData(0);
+
+    for (let i = 0; i < bufferSize; i++) {
+
+        const crackle = Math.random() > 0.985 ? 1.5 : 0.3;
+
+        data[i] = (Math.random() * 2 - 1) * crackle;
+    }
+
+    const source = audioContext.createBufferSource();
+    source.buffer = buffer;
+    source.loop = true;
+
+    const filter = audioContext.createBiquadFilter();
+    filter.type = "bandpass";
+    filter.frequency.value = 700;
+
+    const gain = audioContext.createGain();
+    gain.gain.value = 0.7;
+
+    source.connect(filter);
+    filter.connect(gain);
+    gain.connect(fireGain);
+
+    source.start();
+
+    fireNodes.push(source);
+}
+
+
+// Chuyển âm lượng mượt mà
+function changeVolume(gainNode, value) {
+
+    if (!audioStarted) return;
+
+    const now = audioContext.currentTime;
+
+    gainNode.gain.cancelScheduledValues(now);
+    gainNode.gain.setTargetAtTime(value, now, 0.8);
+}
+
+
+// Bật âm thanh
+async function toggleSound() {
+
+    initAudio();
+
+    if (!audioContext) return;
+
+    await audioContext.resume();
+
+    soundEnabled = !soundEnabled;
+
+    if (soundEnabled) {
+
+        document.getElementById("soundButton").innerHTML =
+            "🔊 Tắt âm thanh";
+
+        // Nếu đang ở màn hình chính
+        if (document.getElementById("mainScene").style.display !== "none") {
+            startAmbient();
+        } else {
+            enterFireSound();
+        }
+
+    } else {
+
+        document.getElementById("soundButton").innerHTML =
+            "🔇 Bật âm thanh";
+
+        changeVolume(windGain, 0);
+        changeVolume(fireGain, 0);
+    }
+}
+
+
+// Âm thanh màn hình chính
+function startAmbient() {
+
+    if (!soundEnabled || !audioStarted) return;
+
+    changeVolume(windGain, 0.45);
+    changeVolume(fireGain, 0);
+}
+
+
+// Âm thanh thế giới lửa
+function enterFireSound() {
+
+    if (!soundEnabled || !audioStarted) return;
+
+    changeVolume(windGain, 0);
+    changeVolume(fireGain, 0.6);
+}
+
+
+// Tiếng mở sách
+function bookSound() {
+
+    if (!soundEnabled || !audioStarted) return;
+
+    playTone(420, 0.12, 0.15);
+}
+
+
+// Tiếng lưu sách
+function saveSound() {
+
+    if (!soundEnabled || !audioStarted) return;
+
+    playTone(650, 0.15, 0.18);
+
+    setTimeout(() => {
+        playTone(850, 0.2, 0.15);
+    }, 120);
+}
+
+
+// Tạo âm thanh ngắn
+function playTone(frequency, duration, volume) {
+
+    const oscillator = audioContext.createOscillator();
+    const gain = audioContext.createGain();
+
+    oscillator.type = "sine";
+    oscillator.frequency.value = frequency;
+
+    gain.gain.setValueAtTime(
+        0,
+        audioContext.currentTime
+    );
+
+    gain.gain.linearRampToValueAtTime(
+        volume,
+        audioContext.currentTime + 0.02
+    );
+
+    gain.gain.exponentialRampToValueAtTime(
+        0.001,
+        audioContext.currentTime + duration
+    );
+
+    oscillator.connect(gain);
+    gain.connect(masterGain);
+
+    oscillator.start();
+    oscillator.stop(audioContext.currentTime + duration);
+}
+
+</script>
+
+</body>
+</html>
